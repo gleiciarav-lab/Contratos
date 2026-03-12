@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Admissão Digital - Usina Caçu</title>
+    <style>
+        :root {
+            --primary-green: #5ead55;
+            --dark-blue: #344781;
+            --light-bg: #f4f7f4;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--white);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-top: 12px solid var(--primary-green);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Detalhe Industrial no Fundo */
+        .industrial-bg {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            font-size: 120px;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header { text-align: center; margin-bottom: 30px; position: relative; z-index: 1; }
+        .logo { max-width: 200px; margin-bottom: 15px; }
+        
+        h2 { 
+            color: var(--dark-blue); 
+            border-bottom: 2px solid var(--primary-green); 
+            padding-bottom: 8px; 
+            margin-top: 35px;
+            font-size: 1.3em;
+        }
+
+        .hidden { display: none; }
+
+        /* Estilização Geral */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #333; font-size: 0.9em; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        input[type="file"] {
+            background: #f9f9f9;
+            border: 1px dashed var(--primary-green);
+            padding: 8px;
+        }
+
+        .btn {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover { background-color: var(--primary-green); }
+        .btn-secondary { background-color: #7f8c8d; }
+
+        .whatsapp-btn {
+            background-color: #25d366;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        /* Assinatura */
+        #signature-pad {
+            border: 2px dashed #bbb;
+            background: #fafafa;
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            cursor: crosshair;
+        }
+
+        /* Tabela RH */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9em; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: var(--dark-blue); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="industrial-bg">⚙️🌱</div>
+
+    <div class="header">
+        <img src="logo.png" alt="Logo Usina Caçu" class="logo">
+        <h1 style="color: var(--dark-blue); margin: 0; font-size: 1.6em;">Portal de Admissão</h1>
+        <p style="color: #666;">Preencha seus dados para assinatura de contrato e entrega de documentos.</p>
+        
+        <a href="https://wa.me/5564996426103" target="_blank" class="whatsapp-btn">
+            Dúvidas? Chame no WhatsApp (64) 99642-6103
+        </a>
+    </div>
+
+    <div id="section-login">
+        <button class="btn" onclick="showSection('section-colaborador-login')">SOU COLABORADOR (ADMISSÃO)</button>
+        <button class="btn btn-secondary" onclick="showSection('section-rh-login')">PAINEL DO RH</button>
+    </div>
+
+    <div id="section-rh-login" class="hidden">
+        <h2>Acesso Administrativo</h2>
+        <div class="form-group"><label>Usuário</label><input type="text" id="rh-user"></div>
+        <div class="form-group"><label>Senha</label><input type="password" id="rh-pass"></div>
+        <button class="btn" onclick="loginRH()">ENTRAR</button>
+        <button class="btn btn-secondary" onclick="showSection('section-login')">VOLTAR</button>
+    </div>
+
+    <div id="section-colaborador-login" class="hidden">
+        <h2>Acesso do Candidato</h2>
+        <div class="form-group">
+            <label>Informe seu CPF para iniciar ou editar:</label>
+            <input type="text" id="colab-cpf" placeholder="000.000.000-00">
+        </div>
+        <button class="btn" onclick="acessarFormulario()">ACESSAR FORMULÁRIO</button>
+        <button class="btn btn-secondary" onclick="showSection('section-login')">VOLTAR</button>
+    </div>
+
+    <div id="section-form" class="hidden">
+        <h2>1. Dados Pessoais</h2>
+        <div class="form-group"><label>Nome Completo</label><input type="text" id="nome"></div>
+        <div class="grid-layout">
+            <div class="form-group"><label>Data de Nascimento</label><input type="date" id="nasc"></div>
+            <div class="form-group">
+                <label>Sexo</label>
+                <select id="sexo"><option>Masculino</option><option>Feminino</option></select>
+            </div>
+            <div class="form-group"><label>Telefone</label><input type="tel" id="tel"></div>
+            <div class="form-group"><label>E-mail</label><input type="email" id="email"></div>
+        </div>
+        <div class="form-group"><label>Nome da Mãe</label><input type="text" id="mae"></div>
+        <div class="form-group"><label>Nome do Pai</label><input type="text" id="pai"></div>
+        <div class="form-group"><label>Endereço Completo</label><input type="text" id="endereco"></div>
+
+        <h2>2. Vaga</h2>
+        <div class="form-group"><label>Qual vaga se candidatou na empresa?</label><input type="text" id="vaga"></div>
+
+        <h2>3. Documentos (Envio de Fotos)</h2>
+        <div class="grid-layout">
+            <div class="form-group"><label>Foto do CPF</label><input type="file" accept="image/*"></div>
+            <div class="form-group"><label>Foto do RG</label><input type="file" accept="image/*"></div>
+            <div class="form-group"><label>Foto PIS/PASEP</label><input type="file" accept="image/*"></div>
+            <div class="form-group">
+                <label>CTPS (Nº/Série/UF)</label>
+                <input type="text" id="ctps-num" placeholder="Dados da Carteira">
+                <input type="file" accept="image/*" style="margin-top:5px">
+            </div>
+            <div class="form-group">
+                <label>Título de Eleitor (Nº/Zona/Seção)</label>
+                <input type="text" id="titulo-num">
+                <input type="file" accept="image/*" style="margin-top:5px">
+            </div>
+            <div class="form-group"><label>Reservista (18 a 45 anos)</label><input type="file" accept="image/*"></div>
+            <div class="form-group"><label>Foto CNH</label><input type="file" accept="image/*"></div>
+            <div class="form-group"><label>Dados Bancários (BB/Itaú)</label><input type="file" accept="image/*"></div>
+            <div class="form-group"><label>Documentos Dependentes</label><input type="file" accept="image/*" multiple></div>
+        </div>
+
+        <h2>4. Tamanhos de EPI</h2>
+        <div class="grid-layout">
+            <div class="form-group"><label>Número do Calçado</label><input type="number" id="epi-calcado"></div>
+            <div class="form-group"><label>Tamanho da Calça</label><input type="text" id="epi-calca"></div>
+            <div class="form-group"><label>Tamanho da Camisa</label><input type="text" id="epi-camisa"></div>
+        </div>
+
+        <h2>5. Assinatura Digital do Contrato</h2>
+        <p style="font-size: 0.8em; color: #666;">Assine no quadro abaixo:</p>
+        <canvas id="signature-pad"></canvas>
+        <button class="btn-secondary" style="padding: 5px 15px; width: auto; font-size: 12px; margin-top: 5px;" onclick="clearSignature()">Limpar Assinatura</button>
+
+        <button class="btn" style="background-color: var(--primary-green); margin-top: 40px;" onclick="finalizarCadastro()">FINALIZAR E ENVIAR AO RH</button>
+    </div>
+
+    <div id="section-rh-panel" class="hidden">
+        <h2>Painel Administrativo - Candidatos</h2>
+        <div style="overflow-x: auto;">
+            <table id="rh-table">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>Vaga</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="rh-body"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-secondary" onclick="showSection('section-login')">SAIR</button>
+    </div>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('cacu_records')) || [];
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function showSection(id) {
+        document.querySelectorAll('.container > div:not(.header):not(.industrial-bg)').forEach(d => d.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        if(id === 'section-form') setTimeout(resizeCanvas, 100);
+    }
+
+    function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        ctx.strokeStyle = "#344781";
+        ctx.lineWidth = 2;
+    }
+
+    // Lógica de Assinatura
+    canvas.addEventListener('mousedown', () => drawing = true);
+    canvas.addEventListener('mouseup', () => { drawing = false; ctx.beginPath(); });
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('touchstart', (e) => { drawing = true; e.preventDefault(); });
+    canvas.addEventListener('touchend', () => { drawing = false; ctx.beginPath(); });
+    canvas.addEventListener('touchmove', (e) => {
+        const t = e.touches[0];
+        const r = canvas.getBoundingClientRect();
+        draw({ clientX: t.clientX, clientY: t.clientY });
+    });
+
+    function draw(e) {
+        if(!drawing) return;
+        const r = canvas.getBoundingClientRect();
+        ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+        ctx.stroke();
+    }
+
+    function clearSignature() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    function loginRH() {
+        if(document.getElementById('rh-user').value === "RH" && document.getElementById('rh-pass').value === "cacu@2026") {
+            updateRHTable();
+            showSection('section-rh-panel');
+        } else { alert("Senha ou Usuário incorretos."); }
+    }
+
+    function acessarFormulario() {
+        const cpf = document.getElementById('colab-cpf').value;
+        if(!cpf) return alert("Por favor, digite seu CPF.");
+        const user = db.find(u => u.cpf === cpf);
+        if(user) {
+            document.getElementById('nome').value = user.nome;
+            document.getElementById('vaga').value = user.vaga;
+        }
+        showSection('section-form');
+    }
+
+    function finalizarCadastro() {
+        const record = {
+            nome: document.getElementById('nome').value,
+            cpf: document.getElementById('colab-cpf').value,
+            vaga: document.getElementById('vaga').value,
+            status: "Completo"
+        };
+
+        if(!record.nome || !record.cpf) return alert("Preencha Nome e CPF.");
+
+        const idx = db.findIndex(u => u.cpf === record.cpf);
+        if(idx > -1) db[idx] = record; else db.push(record);
+        
+        localStorage.setItem('cacu_records', JSON.stringify(db));
+
+        // E-mail automático para Gleice
+        const subject = encodeURIComponent("Admissão Completa: " + record.nome);
+        const body = encodeURIComponent(`O cadastro de ${record.nome} (CPF: ${record.cpf}) está completo no sistema.`);
+        window.location.href = `mailto:gleiciarasilva@usinacacu.com.br?subject=${subject}&body=${body}`;
+
+        alert("Cadastro finalizado com sucesso!");
+        showSection('section-login');
+    }
+
+    function updateRHTable() {
+        const tbody = document.getElementById('rh-body');
+        tbody.innerHTML = db.map(u => `
+            <tr>
+                <td>${u.nome}</td>
+                <td>${u.cpf}</td>
+                <td>${u.vaga}</td>
+                <td><b style="color:green">ENVIADO</b></td>
+                <td><button onclick="alert('Visualizando arquivos de ${u.nome}...')">Ver Arquivos</button></td>
+            </tr>
+        `).join('');
+    }
+</script>
+
+</body>
+</html>
